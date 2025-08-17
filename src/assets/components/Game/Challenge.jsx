@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { isValidElement, useRef, useState } from "react";
 import styled from "styled-components";
 import Result from "./Result";
 
@@ -52,42 +52,36 @@ const ChallengeWrapper = styled.div`
 `
 
 function Challenge({title, time}){
-    const timer = useRef(null);
     const countDown = useRef(null);
-    const timeCount = useRef(null)
     const dialogRef = useRef(null);
-    const [timerRunning, setTimerRunning] = useState(false);
-    const [timerExpired, setTimerExpired] = useState(false);
 
-    function handleStart(){
-        timeCount.current = 0;
-        setTimerExpired(false)
-        setTimerRunning(true);
-
+    const [timeRemaining, setTimeRemaining] = useState(time*1000);
+    const timerExpired = timeRemaining<=0;
+    const isActive = timeRemaining>0 && timeRemaining<( time *1000);
+    if(timerExpired){
+        handleStop();
+    }
+    function reset(){
+        setTimeRemaining(time*1000);
+    }
+     function handleStart(){
         countDown.current = setInterval(() => {
-            timeCount.current +=1;
-        }, 1000);
+           setTimeRemaining(prev=> prev-100);
+        }, 100);
 
-
-        timer.current = setTimeout(()=>{
-            setTimerExpired(true);
-            handleStop();
-        }, time*1000); 
     }
 
     function handleStop(){
         clearInterval(countDown.current);
-        setTimerRunning(false)
-        clearTimeout(timer.current);
         dialogRef.current.open();
     }
     return(
         <ChallengeWrapper>
-           <Result timerGotExpired={timerExpired} time={time} timeRemaining={timeCount.current} ref={dialogRef}/>
+           <Result  time={time} timeRemaining={timeRemaining} ref={dialogRef} onReset={reset}/>
             <h2>{title}</h2>
             <p className="challenge-time">{time} second{time<=1 ? "": "s"}</p>
-            <button onClick={timerRunning? handleStop: handleStart}>{timerRunning ? "Stop" :"Start"} Timer</button>
-            <p>{timerRunning ? "Timer is running" : "Timer inactive"}</p>
+            <button onClick={isActive? handleStop: handleStart}>{isActive ? "Stop" :"Start"} Timer</button>
+            <p>{isActive ? "Timer is running" : "Timer inactive"}</p>
         </ChallengeWrapper>
     )
 }

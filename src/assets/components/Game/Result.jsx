@@ -1,4 +1,4 @@
-import { useRef , useImperativeHandle} from "react";
+import { useRef, useImperativeHandle } from "react";
 import styled from "styled-components";
 
 const Dialog = styled.dialog`
@@ -21,42 +21,106 @@ const Dialog = styled.dialog`
     font-size: 3rem;
     text-transform: uppercase;
   }
+    & .center{
+    text-align: center;
+    font-weight: 600;
+    font-size: 1.2rem;
+
+    }
+    & progress {
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: #46cebe;
+}
+
+
+
+& p {
+  margin: 0.5rem 0;
+  font-size: 1.2rem;
+}
+
+
+
+& p strong {
+  color: #10655b;
+}
+
+
+
+& form {
+  text-align: right;
+}
+
+
+
+& button {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  background: #12352f;
+  color: #edfcfa;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+
+
+& button:hover {
+  background: #051715;
+}
+
+
 `;
-export default function Result({ timerGotExpired, time, timeRemaining, ref }) {
+export default function Result({ time, timeRemaining, onReset, ref }) {
   //timerstatus if clicked before expired would be false
-  const dialogRef = useRef(null)
+  const timerExpired = timeRemaining <= 0;
+  const dialogRef = useRef(null);
+  const score = Math.round((1-timeRemaining / (time*1000) ) *100)
   useImperativeHandle(
     ref,
     () => {
-        return{
-
-      open(){
-        dialogRef.current.showModal();
-        }
-      }
+      return {
+        open() {
+          dialogRef.current.showModal();
+        },
+      };
     },
-    [],
-  )
+    []
+  );
   return (
-    <Dialog ref={dialogRef}>
-      <h2>You {timerGotExpired ? "Lost" : "Won"}</h2>
+    <Dialog ref={dialogRef} onClose={onReset}>
+      <h2>You {timerExpired ? "Lost" : "Won"}</h2>
       <p>
         Initial timer was{" "}
         <strong>
           {time} second{time <= 1 ? "" : "s"}
         </strong>
       </p>
-      {timerGotExpired ? (
-        <p style={{ color: "red" }}><strong>Timer Expired!</strong></p>
-      ) : (
+      {timerExpired ? (
+        <>
+          <p style={{ color: "red" }}>
+            <strong>Timer Expired!</strong>
+          </p>
+          
+        </>
+      ) : (<>
         <p>
-          You stopped the timer on <strong>{timeRemaining} seconds</strong>{" "}
+          You stopped the timer on{" "}
+          <strong>{(time - (timeRemaining / 1000)).toFixed(2)} seconds</strong>
         </p>
+        <p className="center"><strong>Score: {score}</strong></p>
+        <progress value={score} max="100"></progress>
+        </>
       )}
 
-      <form method="dialog">
+      <form method="dialog" onSubmit={onReset}>
         <button>Close</button>
       </form>
     </Dialog>
   );
 }
+
+// { (((time * 1000) -timeRemaining)/1000).toFixed(2)}

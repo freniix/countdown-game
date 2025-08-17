@@ -20,7 +20,7 @@ const InputWrapper = styled.div`
     cursor: pointer;
     background-color: #54a399;
     border: 1px solid #54a399;
-    padding: 0.4rem 1rem;
+    padding: 0.38rem 1rem;
     color: #061e1a;
     border-top-right-radius: 4px;
     border-bottom-right-radius: 4px;
